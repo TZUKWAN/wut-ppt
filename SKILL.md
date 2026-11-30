@@ -31,6 +31,7 @@ description: 武汉理工大学行政材料与高信息密度 PPT 生成与自�
 7. **全文不小于 12pt**：1280×720 画布中任何显式 `font-size` 不小于 16px（12pt）；正文建议 18–22px。
 8. **密度双重硬门槛**：SVG 文本单元≥10、图形元素≥18；PNG 渲染后横向铺展≥90%、纵向≥85%，12×6 网格最大连续空白≤6 格。
 9. **绝对避讳红线**：严禁口语（搞定/做/咱们）、负面定性（失败/错误/严重问题）、绝对示弱（人手不够/缺钱/没人干）。问题必须写成“发展中的问题、前进中的不足、对照更高标准的差距”。
+10. **图标克制点缀（覆盖引擎“不使用图标库”默认）**：图标必须使用且仅可使用 `references/admin_icon_semantics.md` 映射表内已核实对象；主库锁定 `tabler-outline`（`stroke-width=3`）；每页 ≤8 个、颜色 ≤2 种（限调色板）、仅限 5 个点缀位（面板标题左侧/KPI卡/列表前缀/流程节点/标签徽章）；引用语法 `<use data-icon="tabler-outline/<name>" x=".." y=".." width=".." height=".." fill="#HEX" stroke-width="3"/>`；动笔前必须先用 `python scripts/wut_svg.py icons 项目目录 <lib>/<name>...` 同步进项目 `icons/`。
 
 ---
 
@@ -60,6 +61,7 @@ python scripts/wut_svg.py init 项目名 --dir 项目父目录
 - 动笔前自检：本页构图与此前正文是否有本质区别？内容是否铺满？箭头是否承载真实业务流？
 - 中文用 `<text>` + `<tspan>` 主动排版换行，严禁靠缩小字号塞字。
 - 原生预设形状调用：`python scripts/wut_svg.py preset render downArrow ...`。
+- **图标点缀**：按 design_spec 该页 `Icons` 清单，先 `python scripts/wut_svg.py icons 项目目录 tabler-outline/<name>...` 同步，再在 SVG 中写 `<use data-icon="tabler-outline/<name>" ... fill="#HEX" stroke-width="3"/>`；映射表外对象必须先核实存在，宁缺毋滥。
 
 ### ⑤ 技术与公文合规检查、原生导出与模板组装
 ```bash
@@ -107,12 +109,14 @@ scripts/
 ├── check_content_compliance.py       高校公文合规、避讳词拦截、中性标题审查
 ├── deck_visual_audit.py              正文版式唯一性、SVG 几何查重与箭头语义审查
 ├── check_visual_density.py           SVG 元素密度与 PNG 像素级连续空白硬检查
+├── check_icon_usage.py               图标数量/混库/尺寸/调色板/描边宽度质检
 ├── learn_from_feedback.py            用户意见录入、改稿比对与自主演进引擎
 ├── check_deck.py                     PPTX 占位符、字号下限、色值合规检查
 ├── export_preview.py                 PowerPoint COM 逐页导出 PNG
 └── make_contact_sheet.py             生成全稿 contact_sheet 缩略图总览
 references/
 ├── content_writing_guide.md          高校行政公文写作五条铁律与核心武器词库
+├── admin_icon_semantics.md           行政图标语义映射库与使用规范（已核实对象）
 ├── user_learned_preferences.md       自学习引擎沉淀的用户偏好规则库（动态演进）
 ├── design_rules.md                   全幅行政图风与填满正文规则
 ├── outline_contract.md               正文规划、deck.json 与 SVG 编写契约

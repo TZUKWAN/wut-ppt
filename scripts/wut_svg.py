@@ -90,6 +90,9 @@ def init_project(args: argparse.Namespace) -> None:
 - **Rendering language**: 行政编辑 / 数据新闻 / 工程蓝图 / 等距立体等
 - **Distinction**: 与此前所有页面在宏观构图上的本质区别，不得只写换内容、颜色或图标
 - **Arrow semantics**: 使用箭头时必填“来源→目标＋业务语义”；表格无真实交接/映射不得加箭头
+- **Icons**: 本页图标清单（位置＋语义＋对象名＋尺寸），如 `标题左侧 shield-check 32px`；不用图标则写“无”
+
+> **图标使用规范（覆盖引擎默认的“不使用图标库”）**：图标必须使用且仅可使用 `wut-ppt/references/admin_icon_semantics.md` 映射表内已核实对象；主库锁定 `tabler-outline`（stroke-width=3）；每页 ≤8 个、颜色 ≤2 种、仅限调色板色值；仅允许出现在面板标题左侧/KPI卡/列表前缀/流程节点/标签徽章 5 个点缀位；引用语法 `<use data-icon="tabler-outline/<name>" x=".." y=".." width=".." height=".." fill="#HEX" stroke-width="3"/>`；动笔前先用 `python scripts/wut_svg.py icons 项目目录 <lib>/<name>...` 同步图标进项目。
 """)
     (project / "deck.json").write_text(
         '{\n  "title": "汇报标题",\n  "speaker": "汇报人",\n'
@@ -130,6 +133,7 @@ def check_project(args: argparse.Namespace) -> None:
     subprocess.run([sys.executable, str(BASE / "scripts" / "check_content_compliance.py"), str(project)], check=True)
     subprocess.run([sys.executable, str(BASE / "scripts" / "deck_visual_audit.py"), str(project)], check=True)
     subprocess.run([sys.executable, str(BASE / "scripts" / "check_visual_density.py"), str(project)], check=True)
+    subprocess.run([sys.executable, str(BASE / "scripts" / "check_icon_usage.py"), str(project)], check=True)
 
 
 def export_project(args: argparse.Namespace) -> None:
@@ -194,6 +198,10 @@ def main() -> None:
     p_preset = sub.add_parser("preset", help="调用 PPT Master 原生预设形状工具")
     p_preset.add_argument("args", nargs=argparse.REMAINDER)
     p_preset.set_defaults(func=lambda a: run("preset_shape_svg.py", a.args))
+    p_icons = sub.add_parser("icons", help="把选定图标同步进项目 icons/ 目录（icon_sync 封装）")
+    p_icons.add_argument("project")
+    p_icons.add_argument("icon_ids", nargs="+", help="如图标 tabler-outline/shield-check")
+    p_icons.set_defaults(func=lambda a: run("icon_sync.py", [a.project, *a.icon_ids]))
     p_check = sub.add_parser("check", help="检查项目、SVG 兼容性、字号、版式、箭头和静态密度")
     p_check.add_argument("project")
     p_check.set_defaults(func=check_project)
