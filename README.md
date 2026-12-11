@@ -43,7 +43,7 @@
 - Python 3.10+
 - `python-pptx`、`Pillow`
 - PPT Master v6.7.3（执行 `python scripts/engine_setup.py` 自动下载到 `.engine/`，不污染 Git）
-- 预览与导出：Windows + 本机 Microsoft PowerPoint
+- 预览与导出：Windows（本机 Microsoft PowerPoint）、macOS（LibreOffice / PowerPoint / Keynote）或 Linux（LibreOffice）
 
 ```bash
 pip install python-pptx Pillow
